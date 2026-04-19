@@ -25,7 +25,7 @@ in
     home = "/home/serralq";
     isNormalUser = true;
     description = "Serralq";
-    extraGroups = [ "docker" "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" ];
     openssh.authorizedKeys.keys = [
       # List of questions -> To check answer against
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIKHJOkxOS9XQmRSYT0olSv0LHfSF/xNA6n9y5+e1g/o alexanderngocdao@gmail.com"
@@ -161,24 +161,6 @@ hardware.graphics = {
     ];
   };
   hardware.enableRedistributableFirmware = true;
-
-# ** Docker
-  virtualisation.docker = {
-    enable = true;
-    rootless = {
-      enable = true;
-      setSocketVariable = true;
-    };
-  };
-
-# ** Flatpak
-# To add repo:
-#   flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-#
-# To install:
-# flatpak install flathub com.github.PintaProject.Pinta
-# also bambu studio
-  services.flatpak.enable = true;
 
 # ** Security
 # *** Fail2Ban
