@@ -1,53 +1,47 @@
 { pkgs, ... }:
 
 {
-  den.aspects.startup-scripts = {
-    includes = [
-      ({ user, ... }:
-      let
-        userName = user.userName;
-        homeDir = "/home/${userName}";
-      in {
-        nixos = { pkgs, ... }:
-
-        let
-          border-color = pkgs.writeShellScript "border-color" ''
-            ${pkgs.systemd}/bin/systemctl --machine=${userName}@.host --user start border-color
-          '';
-        in
-        {
+  den.aspects.startup-scripts = { user, ... }:
+  let
+    homeDir = "/home/${user.userName}";
+  in {
+    nixos = { pkgs, ... }:
+    let
+      border-color = pkgs.writeShellScript "border-color" ''
+        ${pkgs.systemd}/bin/systemctl --machine=${user.userName}@.host --user start border-color
+      '';
+    in
+    {
 # ** Customs: Border colors
-          systemd.user.services.border-color = {
-            serviceConfig = {
-              Type = "oneshot";
-              ExecStart = "${pkgs.bash}/bin/bash ${homeDir}/.scripts/border-color.sh";
-            };
-          };
+      systemd.user.services.border-color = {
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${pkgs.bash}/bin/bash ${homeDir}/.scripts/border-color.sh";
+        };
+      };
 
 # ** Customs: Mute after wake
-          powerManagement.resumeCommands = ''
-            ${pkgs.systemd}/bin/systemctl --machine=${userName}@.host --user start wakeup
-          '';
-          systemd.user.services.wakeup = {
-            serviceConfig = {
-              Type = "oneshot";
-              ExecStart = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ 0%";
-            };
-          };
+      powerManagement.resumeCommands = ''
+        ${pkgs.systemd}/bin/systemctl --machine=${user.userName}@.host --user start wakeup
+      '';
+      systemd.user.services.wakeup = {
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ 0%";
+        };
+      };
 
 # ** Power supply udev rules for border-color
-          services.udev.extraRules = ''
-            ACTION=="change",SUBSYSTEM=="power_supply", RUN+="${border-color}"
-            SUBSYSTEM=="power_supply",ATTR{status}=="Discharging", RUN+="${border-color}"
-          '';
-        };
-      })
-    ];
+      services.udev.extraRules = ''
+        ACTION=="change",SUBSYSTEM=="power_supply", RUN+="${border-color}"
+        SUBSYSTEM=="power_supply",ATTR{status}=="Discharging", RUN+="${border-color}"
+      '';
+    };
 
 # ** Hyprland session startup services
     homeManager = { config, pkgs, ... }:
     let
-      homeDir = config.home.homeDirectory;
+      hmHomeDir = config.home.homeDirectory;
     in
     {
       systemd.user.services = {
@@ -68,7 +62,7 @@
           Install.WantedBy = [ "hyprland-session.target" ];
           Service = {
             Type = "simple";
-            ExecStart = "${homeDir}/.config/hypr/audio-jack.sh";
+            ExecStart = "${hmHomeDir}/.config/hypr/audio-jack.sh";
             Restart = "on-failure";
           };
         };
@@ -101,7 +95,7 @@
           Install.WantedBy = [ "hyprland-session.target" ];
           Service = {
             Type = "simple";
-            ExecStart = "${pkgs.mpvpaper}/bin/mpvpaper eDP-1 ${homeDir}/Videos/atri.jpg -o '--loop --no-audio --fullscreen=yes --panscan=1'";
+            ExecStart = "${pkgs.mpvpaper}/bin/mpvpaper eDP-1 ${hmHomeDir}/Videos/atri.jpg -o '--loop --no-audio --fullscreen=yes --panscan=1'";
             Restart = "on-failure";
           };
         };
@@ -112,7 +106,7 @@
           Install.WantedBy = [ "hyprland-session.target" ];
           Service = {
             Type = "oneshot";
-            ExecStart = "${homeDir}/.config/hypr/workspace-manager.sh --restore";
+            ExecStart = "${hmHomeDir}/.config/hypr/workspace-manager.sh --restore";
             RemainAfterExit = true;
           };
         };
@@ -123,7 +117,7 @@
           Install.WantedBy = [ "hyprland-session.target" ];
           Service = {
             Type = "simple";
-            ExecStart = "${homeDir}/scripts/vpn";
+            ExecStart = "${hmHomeDir}/scripts/vpn";
             Restart = "on-failure";
           };
         };
@@ -156,7 +150,7 @@
           Install.WantedBy = [ "hyprland-session.target" ];
           Service = {
             Type = "simple";
-            ExecStart = "${pkgs.copyparty}/bin/copyparty -c ${homeDir}/.config/copyparty/copyparty.conf";
+            ExecStart = "${pkgs.copyparty}/bin/copyparty -c ${hmHomeDir}/.config/copyparty/copyparty.conf";
             Restart = "on-failure";
           };
         };
@@ -167,7 +161,7 @@
           Install.WantedBy = [ "hyprland-session.target" ];
           Service = {
             Type = "simple";
-            ExecStart = "${pkgs.rclone}/bin/rclone mount --vfs-cache-mode writes --dir-cache-time 5s nixos-dav: ${homeDir}/Remote-Disk/";
+            ExecStart = "${pkgs.rclone}/bin/rclone mount --vfs-cache-mode writes --dir-cache-time 5s nixos-dav: ${hmHomeDir}/Remote-Disk/";
             Restart = "on-failure";
           };
         };
@@ -178,7 +172,7 @@
 #         Install.WantedBy = [ "hyprland-session.target" ];
 #         Service = {
 #           Type = "oneshot";
-#           ExecStart = "${homeDir}/hypr/one-monitor.sh";
+#           ExecStart = "${hmHomeDir}/hypr/one-monitor.sh";
 #           RemainAfterExit = true;
 #         };
 #       };
@@ -194,7 +188,7 @@
 #               ${pkgs.mkdocs}/bin/mkdocs build && ${pkgs.mkdocs}/bin/mkdocs serve
 #             '';
 #           in "${mkdocs-build}";
-#           WorkingDirectory = "${homeDir}/Ririka/.attach/17/d5b658-4543-4a30-b9a5-5e046f4b3e4c/Norn";
+#           WorkingDirectory = "${hmHomeDir}/Ririka/.attach/17/d5b658-4543-4a30-b9a5-5e046f4b3e4c/Norn";
 #           Restart = "on-failure";
 #         };
 #       };

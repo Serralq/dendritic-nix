@@ -51,7 +51,7 @@
       };
     };
 
-    homeManager = { pkgs, inputs, lib, ... }: {
+    homeManager = { pkgs, inputs, lib, config, ... }: {
 # ** Xdg termfilechooser config
       xdg.configFile."xdg-desktop-portal-termfilechooser/config".text = ''
         [filechooser]
@@ -191,7 +191,7 @@
             lock_cmd = "pidof hyprlock || hyprlock";
             before_sleep_cmd = "loginctl lock-session";
             on_unlock_cmd = lib.concatStringsSep " " [
-              "/home/serralq/.scripts/border-color.sh --all &"
+              "${config.home.homeDirectory}/.scripts/border-color.sh --all &"
               "pactl set-sink-volume @DEFAULT_SINK@ 0% &"
             ];
           };
