@@ -12,7 +12,6 @@
     ];
     nixos = { config, lib, modulesPath, ... }: {
       imports = [
-        ./../../configuration.nix
         (modulesPath + "/installer/scan/not-detected.nix")
       ];
 
