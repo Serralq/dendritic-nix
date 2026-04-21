@@ -2,7 +2,6 @@
 {
   den.aspects.serralq = { ... }: {
     includes = [
-      den.provides.hostname
       den.provides.define-user
       den.provides.primary-user
       (den.provides.user-shell "fish")
@@ -15,7 +14,6 @@
       den.aspects.networking
       den.aspects.file-management
       den.aspects.multi-media
-      den.aspects.startup-scripts
       den.aspects.communication
     ];
 

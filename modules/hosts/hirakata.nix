@@ -2,6 +2,7 @@
 {
   den.aspects.hirakata = { ... }: {
     includes = [
+      den.provides.hostname
       den.aspects.overlays
       den.aspects.systemd-bootloader
     ];

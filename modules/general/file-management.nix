@@ -2,7 +2,11 @@
 
 {
   den.aspects.file-management = { config, ... }: {
-    homeManager = { pkgs, ... }: {
+    homeManager = { pkgs, config, ... }:
+    let
+      homeDir = config.home.homeDirectory;
+    in
+    {
       home.packages = with pkgs; [
         nautilus # GUI Backup file manager
         nemo # Better GUI manager
@@ -27,6 +31,28 @@
       ];
 
       services.syncthing.enable = true;
+
+# ** Copyparty file server
+      systemd.user.services.copyparty-user = {
+        Unit.After = [ "hyprland-session.target" ];
+        Install.WantedBy = [ "hyprland-session.target" ];
+        Service = {
+          Type = "simple";
+          ExecStart = "${pkgs.copyparty}/bin/copyparty -c ${homeDir}/.config/copyparty/copyparty.conf";
+          Restart = "on-failure";
+        };
+      };
+
+# ** Remote disk mount
+      systemd.user.services.rclone-mount = {
+        Unit.After = [ "hyprland-session.target" ];
+        Install.WantedBy = [ "hyprland-session.target" ];
+        Service = {
+          Type = "simple";
+          ExecStart = "${pkgs.rclone}/bin/rclone mount --vfs-cache-mode writes --dir-cache-time 5s nixos-dav: ${homeDir}/Remote-Disk/";
+          Restart = "on-failure";
+        };
+      };
     };
   };
 }
