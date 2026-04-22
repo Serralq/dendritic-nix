@@ -1,14 +1,15 @@
-
 { ... }:
-
 {
-  den.aspects.converter = { ... }: {
-    homeManager = { pkgs, ... }:
+  den.aspects.converter =
+    { ... }:
     {
-      home.packages = with pkgs; [
-        imagemagick # Edit image properties in the terminal
-        ffmpeg # All media convertions
-      ];
+      homeManager =
+        { pkgs, ... }:
+        {
+          home.packages = with pkgs; [
+            imagemagick # Edit image properties in the terminal
+            ffmpeg # All media convertions
+          ];
+        };
     };
-  };
 }

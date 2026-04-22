@@ -1,12 +1,14 @@
 { ... }:
-
 {
-  den.aspects.sqlite = { ... }: {
-    homeManager = { pkgs, ...  }:
+  den.aspects.sqlite =
+    { ... }:
     {
-      home.packages = with pkgs; [
-        sqlite
-      ];
+      homeManager =
+        { pkgs, ... }:
+        {
+          home.packages = with pkgs; [
+            sqlite
+          ];
+        };
     };
-  };
 }
